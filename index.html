@@ -421,11 +421,19 @@ button:focus-visible {
     const buffer = await loadClue(n);
     if (!buffer) return;
 
-    const hintHtml = n === 2 ? `
+    let hintHtml = '';
+    if (n === 2) {
+      hintHtml = `
         <div class="caesar-hint">
           <p>Şifreli İpucu: <strong>nrğtr blb şhgkp</strong></p>
           <p>Anahtar:9 (Örnek: h → ö)</p>
-        </div>` : '';
+        </div>`;
+    } else if (n === 3) {
+      hintHtml = `
+        <div class="caesar-hint">
+          <p>Fotoğraflardaki 2. delilde Caner Kara'ya ait hangi bulgular tespit edildi? (Cevapları yazarken araya virgül koyunuz.)</p>
+        </div>`;
+    }
 
     const stage = document.createElement('section');
     stage.className = 'stage';
