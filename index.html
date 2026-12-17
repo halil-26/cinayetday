@@ -32,7 +32,6 @@ body {
   background: #0d0907;
 }
 
-/* Sabit arka plan: bg.jpeg (üstüne hafif karartma) */
 body::before {
   content: "";
   position: fixed;
@@ -43,7 +42,6 @@ body::before {
     url("bg.jpeg") center / cover no-repeat;
 }
 
-/* ---------- 1. Ekran: gazete ---------- */
 .hero {
   position: relative;
   min-height: 100svh;
@@ -54,7 +52,6 @@ body::before {
   padding: clamp(12px, 3vh, 32px) 16px 72px;
 }
 
-/* Antika ahşap çerçeve: her kenar farklı tonda, köşeler pah kırılmış görünür */
 .frame {
   --w: clamp(14px, 2.6vw, 38px);
   display: inline-block;
@@ -91,7 +88,6 @@ body::before {
 .scroll-hint:hover,
 .scroll-hint:focus-visible { color: var(--ink); }
 
-/* ---------- 2. Yazı ve cevap kutuları ---------- */
 .content {
   display: flex;
   flex-direction: column;
@@ -117,6 +113,18 @@ body::before {
 }
 
 .stage { width: min(100%, 640px); }
+
+.caesar-hint {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--blood);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.caesar-hint p {
+  margin: 4px 0;
+}
 
 h1 {
   margin: 0 0 0.6em;
@@ -178,7 +186,6 @@ button:focus-visible {
   80% { transform: translateX(4px); }
 }
 
-/* ---------- Açılan ipucu ---------- */
 .result {
   display: flex;
   flex-direction: column;
@@ -213,7 +220,6 @@ button:focus-visible {
   .row { flex-direction: column; }
 }
 
-/* ---------- Ses kaydı ve PDF ---------- */
 .result { scroll-margin-top: 24px; }
 
 .audio-card {
@@ -247,7 +253,6 @@ button:focus-visible {
 </head>
 <body>
 
-  <!-- 1. Ekran: çerçeveli gazete -->
   <header class="hero">
     <figure class="frame">
       <img src="gazete.png" alt="Gazete sayfası" onerror="this.onerror=null;this.src='gazete1.jpeg'">
@@ -256,28 +261,18 @@ button:focus-visible {
   </header>
 
   <main class="content">
-    <!-- 2. Yazı (metni sonra birlikte yazarız) -->
     <section id="hikaye" class="story">
       <h1>Gazete Küpürlerine Dikkatle Bak</h1>
       <p>Gazetelerdeki ipuçlarını sırayla birleştir. Metni aşağıdaki kutuya yaz. Doğru cevap bir sonraki ipucunu açar.</p>
     </section>
 
-    <!-- 3. Cevap kutuları ve ipuçları buraya script tarafından eklenir -->
     <div id="stages" class="stages"></div>
   </main>
 
   <script>
-/*
-  İpucu sistemi
-  -------------
-  İpuçları (görsel, ses, PDF + not) clues/1.enc, clues/2.enc ... dosyalarında ŞİFRELİ durur.
-  Şifre, oyuncunun yazdığı cevaptır. Kaynak kodunda ne cevap ne de ipucu dosyaları bulunur.
-  Cevap doğruysa dosyanın şifresi çözülür ve ipucu ekranda belirir; yanlışsa çözme başarısız olur.
-  Dosyaları üretmek için: node tools/build-clues.js
-*/
 (() => {
   const CLUE_DIR = 'clues/';
-  const ITERATIONS = 600000; // build-clues.js ile aynı olmalı
+  const ITERATIONS = 600000;
   const stagesEl = document.getElementById('stages');
   const textEnc = new TextEncoder();
   const textDec = new TextDecoder();
@@ -285,11 +280,9 @@ button:focus-visible {
 
   const store = {
     get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* yoksay */ } }
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
   };
 
-  // Büyük/küçük harf, boşluk, noktalama ve Türkçe karakter farklarını yok sayar.
-  // build-clues.js içindeki fonksiyonla birebir aynı olmalı.
   function normalize(text) {
     return text
       .toLocaleLowerCase('tr-TR')
@@ -308,7 +301,6 @@ button:focus-visible {
     }
   }
 
-  // Yanlış cevapta AES-GCM hata fırlatır.
   async function decryptClue(buffer, answer) {
     const bytes = new Uint8Array(buffer);
     const salt = bytes.slice(0, 16);
@@ -328,8 +320,6 @@ button:focus-visible {
     return JSON.parse(textDec.decode(plain));
   }
 
-  // ---------- Yanlış denemelere bekleme süresi ----------
-  // 3. yanlıştan sonra 5 sn, sonra her yanlışta iki katı (en çok 2 dk). Sayfa yenilense de sürer.
   function lockState(n) {
     return store.get(`lock-${n}`) || { fails: 0, until: 0 };
   }
@@ -343,7 +333,6 @@ button:focus-visible {
     store.set(`lock-${n}`, state);
   }
 
-  // ---------- İpucunu ekrana koyma ----------
   function toBlobUrl(item) {
     const bin = atob(item.data);
     const bytes = new Uint8Array(bin.length);
@@ -351,8 +340,6 @@ button:focus-visible {
     return URL.createObjectURL(new Blob([bytes], { type: item.mime }));
   }
 
-  // Dosyaları sırayla gösterir. Ses kaydından sonra başka dosya varsa,
-  // kayıt bitince (ya da "devam et" denince) sıradaki dosya açılır.
   function renderFrom(container, items, start) {
     for (let i = start; i < items.length; i++) {
       const item = items[i];
@@ -393,7 +380,7 @@ button:focus-visible {
           audio.addEventListener('ended', next);
           box.appendChild(skip);
         }
-        return; // sıradaki dosyalar kayıt bitince açılır
+        return;
 
       } else if (item.type === 'pdf') {
         const figure = document.createElement('figure');
@@ -430,15 +417,21 @@ button:focus-visible {
     container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
-  // ---------- Cevap kutusu ----------
   async function addStage(n) {
     const buffer = await loadClue(n);
-    if (!buffer) return; // başka ipucu yok
+    if (!buffer) return;
+
+    const hintHtml = n === 2 ? `
+        <div class="caesar-hint">
+          <p>Şifreli İpucu: <strong>orğtr blb şhgkp</strong></p>
+          <p>Anahtar:9 (Örnek: h → ö)</p>
+        </div>` : '';
 
     const stage = document.createElement('section');
     stage.className = 'stage';
     stage.innerHTML = `
       <form autocomplete="off">
+        ${hintHtml}
         <label for="answer-${n}">Cevabını yaz</label>
         <div class="row">
           <input id="answer-${n}" type="text" required autocapitalize="off" spellcheck="false">
@@ -458,7 +451,6 @@ button:focus-visible {
     let lockTimer = null;
     let lockShown = false;
 
-    // Bekleme süresi doluysa false, sürüyorsa true döner.
     function applyLock() {
       clearTimeout(lockTimer);
       const left = lockState(n).until - Date.now();
@@ -502,11 +494,11 @@ button:focus-visible {
         msg.className = 'msg error';
         msg.textContent = 'Cevap yanlış. Tekrar dene.';
         form.classList.remove('shake');
-        void form.offsetWidth; // animasyonu yeniden başlat
+        void form.offsetWidth;
         form.classList.add('shake');
         button.disabled = false;
         input.select();
-        applyLock(); // 3. yanlıştan sonra bekleme mesajı bunun üstüne yazar
+        applyLock();
       }
     });
   }
