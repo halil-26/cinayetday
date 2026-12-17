@@ -1,0 +1,12 @@
+[
+  {
+    "answer": "ornek cevap 1",
+    "files": ["tools/raw/kb.jpeg"],
+    "note": "Caner'in DNA raporu"
+  },
+  {
+    "answer": "ornek cevap 2",
+    "files": ["tools/raw/ses-kaydi.mp3", "tools/raw/ck.pdf"],
+    "note": "Önce ses kaydını dinle."
+  }
+]
