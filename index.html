@@ -554,6 +554,91 @@ html.intro-on .book { display: block; }
 .art .title .line::after { display: none; }
 .art .title .sub { color: #3b2d1c; text-shadow: none; animation: i-type 0.8s steps(27) 4.1s both; }
 
+/* Gerçek gazete sayfası düzeni */
+.art {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 2.6svh, 30px) clamp(16px, 3.6vw, 56px) 0;
+  color: #2b2015;
+}
+.mast { flex: 0 0 auto; text-align: center; border-top: 3px solid #2b2015; }
+.mast-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0.25em 0;
+  font-family: var(--type);
+  font-size: clamp(0.55rem, 1.05vw, 0.8rem);
+  border-bottom: 1px solid rgba(43, 32, 21, 0.7);
+}
+.mast-line:last-child { border-top: 1px solid rgba(43, 32, 21, 0.7); border-bottom: 3px solid #2b2015; }
+.mast-name {
+  margin: 0;
+  max-width: none;
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(1.7rem, min(6.4vw, 9svh), 4.6rem);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+.art .title {
+  position: relative;
+  inset: auto;
+  display: block;
+  flex: 0 0 auto;
+  padding: 0.12em 0 0.4rem;
+  margin-bottom: 0.7rem;
+  font-size: clamp(2.6rem, 12.5vw, 7.5rem);
+}
+.art .title .sub { margin-top: 0.5rem; }
+.cols {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  column-width: 12rem;
+  column-gap: 1.3rem;
+  column-rule: 1px solid rgba(43, 32, 21, 0.35);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.62rem, 1vw, 0.82rem);
+  line-height: 1.38;
+  text-align: justify;
+  hyphens: auto;
+}
+.cols p { margin: 0 0 0.6em; max-width: none; }
+.cols h3 {
+  margin: 0.2em 0 0.35em;
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 1.45em;
+  line-height: 1.1;
+  text-align: left;
+  break-after: avoid;
+}
+.cols .cap { margin-top: -0.3em; font-style: italic; font-size: 0.85em; opacity: 0.8; }
+.cols .photo {
+  height: 9em;
+  margin: 0.3em 0 0.8em;
+  break-inside: avoid;
+  border: 1px solid rgba(43, 32, 21, 0.6);
+  background:
+    radial-gradient(rgba(20, 12, 5, 0.55) 0.8px, transparent 1.2px) 0 0 / 3px 3px,
+    radial-gradient(circle at 70% 28%, rgba(255, 244, 214, 0.55), transparent 32%),
+    linear-gradient(160deg, #8d7d62, #3b3023 70%, #1e1710);
+}
+
+/* Alt yazılar kalktı: manşet boş kağıdın ortasında durur */
+.art .title { margin-block: auto; }
+.art::before { /* gazete kağıdı lifleri */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    repeating-linear-gradient(88deg, rgba(95, 65, 25, 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(2deg, rgba(95, 65, 25, 0.04) 0 1px, transparent 1px 5px);
+}
+
 @keyframes i-gone { to { opacity: 0; visibility: hidden; } }
 @keyframes i-paper-in {
   from { opacity: 0; transform: scale(1.05) rotate(-0.6deg); }
