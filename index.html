@@ -235,20 +235,22 @@ button:focus-visible {
 }
 .audio-card audio { width: 100%; }
 
-.frame iframe {
-  display: block;
-  width: min(860px, calc(100vw - 2 * var(--w) - 12px - 32px));
-  height: 78svh;
-  border: 0;
-  background: #fff;
-}
-
 .pdf-link {
-  color: var(--ink-dim);
-  text-underline-offset: 3px;
+  display: block;
+  width: min(100%, 640px);
+  padding: 1em 1.2em;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  background: var(--blood);
+  border: 1px solid rgba(241, 230, 208, 0.18);
 }
-.pdf-link:hover,
-.pdf-link:focus-visible { color: var(--ink); }
+.pdf-link:hover { background: var(--blood-hi); }
+.pdf-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 
 
 /* ================= AÇILIŞ ANİMASYONU: "KİMSEYE GÜVENME" (≈4.2 sn) ================= */
@@ -835,20 +837,12 @@ html.intro-on .book { display: block; }
         return;
 
       } else if (item.type === 'pdf') {
-        const figure = document.createElement('figure');
-        figure.className = 'frame';
-        const frame = document.createElement('iframe');
-        frame.title = 'İpucu belgesi';
-        frame.src = url;
-        figure.appendChild(frame);
-        container.appendChild(figure);
-
         const link = document.createElement('a');
         link.className = 'pdf-link';
         link.href = url;
         link.target = '_blank';
         link.rel = 'noopener';
-        link.textContent = 'PDF dosyasını ayrı sekmede aç';
+        link.textContent = 'PDF dosyasını yeni sekmede aç';
         container.appendChild(link);
       }
     }
