@@ -801,7 +801,8 @@ html.intro-on .book { display: block; }
     return URL.createObjectURL(new Blob([bytes], { type: item.mime }));
   }
 
-  function renderFrom(container, items, start) {
+  // done: bu ipucunun tüm dosyaları gösterildiğinde bir kez çağrılır (sıradaki cevap kutusunu açmak için)
+  function renderFrom(container, items, start, done) {
     for (let i = start; i < items.length; i++) {
       const item = items[i];
       const url = toBlobUrl(item);
@@ -836,7 +837,7 @@ html.intro-on .book { display: block; }
             opened = true;
             skip.remove();
             const last = container.lastElementChild;
-            renderFrom(container, items, i + 1);
+            renderFrom(container, items, i + 1, done);
             // Yeni açılan öğeyi (PDF düğmesi) ekranın ortasına getir ki varlığı fark edilsin
             const added = last && last.nextElementSibling;
             if (added) {
@@ -844,9 +845,10 @@ html.intro-on .book { display: block; }
               added.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
             }
           };
-          skip.addEventListener('click', next);
-          audio.addEventListener('ended', next);
+          skip.addEventListener('click', next); // yalnızca düğmeyle devam edilir
           box.appendChild(skip);
+        } else if (done) {
+          done();
         }
         return;
 
@@ -860,9 +862,10 @@ html.intro-on .book { display: block; }
         container.appendChild(link);
       }
     }
+    if (done) done();
   }
 
-  function showClue(container, clue) {
+  function showClue(container, clue, done) {
     container.innerHTML = '';
     container.hidden = false;
 
@@ -873,7 +876,7 @@ html.intro-on .book { display: block; }
       container.appendChild(note);
     }
 
-    renderFrom(container, clue.media || [], 0);
+    renderFrom(container, clue.media || [], 0, done);
     container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -955,8 +958,7 @@ html.intro-on .book { display: block; }
         msg.textContent = 'Doğru cevap. İpucu açıldı.';
         input.disabled = true;
         button.hidden = true;
-        showClue(result, clue);
-        addStage(n + 1);
+        showClue(result, clue, () => addStage(n + 1));
       } catch {
         registerFail(n);
         msg.className = 'msg error';
