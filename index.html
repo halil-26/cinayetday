@@ -214,7 +214,7 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .shake, .result { animation: none; }
+  .shake, .result, .pdf-link.just-added { animation: none; }
 }
 
 @media (max-width: 480px) {
@@ -247,6 +247,13 @@ button:focus-visible {
   border: 1px solid rgba(241, 230, 208, 0.18);
 }
 .pdf-link:hover { background: var(--blood-hi); }
+.pdf-link.just-added {
+  animation: reveal 0.7s ease both, pdf-pulse 1.2s ease-in-out 0.7s 2;
+}
+@keyframes pdf-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(192, 48, 42, 0.7); }
+  50% { box-shadow: 0 0 0 12px rgba(192, 48, 42, 0); }
+}
 .pdf-link:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -828,7 +835,14 @@ html.intro-on .book { display: block; }
             if (opened) return;
             opened = true;
             skip.remove();
+            const last = container.lastElementChild;
             renderFrom(container, items, i + 1);
+            // Yeni açılan öğeyi (PDF düğmesi) ekranın ortasına getir ki varlığı fark edilsin
+            const added = last && last.nextElementSibling;
+            if (added) {
+              added.classList.add('just-added');
+              added.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+            }
           };
           skip.addEventListener('click', next);
           audio.addEventListener('ended', next);
